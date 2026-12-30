@@ -45,9 +45,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 #hello h1{font-size:min(14.6vw,8.2svh,80px);margin:.06em 0 .2em -.03em;white-space:nowrap}
 #hello .lede{font-size:min(5.3vw,2.85svh,25px);line-height:1.25;font-weight:600;max-width:17.5em}
 #hello .lede b{display:block;font-weight:800;color:#8c2f13;margin-top:.25em}
-#skip{position:absolute;right:16px;bottom:max(16px,env(safe-area-inset-bottom));min-height:44px;padding:0 16px;border-radius:22px;background:#0c2a1fb0;color:var(--cream);font-size:15px}
-#next{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);min-height:54px;padding:0 28px;border-radius:27px;background:var(--lime);color:var(--pine);white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .5s}
-#next.on{opacity:1;visibility:visible}
+#next{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:12px;min-height:56px;padding:0 24px 0 28px;font-size:19px;border-radius:27px;background:var(--lime);color:var(--pine);white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .5s}
+#next.on{opacity:1;visibility:visible;animation:bob 1.5s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,-9px)}}
+.chev{width:24px;height:30px;flex:none;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.chev path{opacity:.2;animation:run 1.5s linear infinite}.chev path:nth-child(2){animation-delay:.2s}.chev path:nth-child(3){animation-delay:.4s}
+@keyframes run{0%,60%,100%{opacity:.2}25%{opacity:1}}
+#more{display:grid;place-items:center;width:56px;height:56px;margin:18px auto 0;border-radius:50%;background:var(--lime);color:var(--pine);animation:hop 1.5s ease-in-out infinite}
+@keyframes hop{50%{transform:translateY(8px)}}
 .frozen *{animation-play-state:paused!important}
 .ray{transform-box:fill-box;transform-origin:50% 100%;animation:ray 3.4s ease-in-out infinite alternate}
 .ray:nth-child(2n){animation-duration:2.6s;animation-direction:alternate-reverse}
@@ -189,8 +194,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
  <h1 class="big">Хо-хо-хо!</h1>
  <p class="lede">Думали, мы снова отправим вас месить грязь? <b>В&nbsp;этот раз будете месить глину.</b></p>
 </div>
-<button id="skip" type="button">Пропустить</button>
-<button id="next" type="button">Что это значит?</button>
+<button id="next" type="button">Листайте вниз<svg class="chev" viewBox="0 0 24 30" aria-hidden="true"><path d="M4 4l8 7 8-7"/><path d="M4 12l8 7 8-7"/><path d="M4 20l8 7 8-7"/></svg></button>
 </section>
 
 <section class="warm" id="wish"><div>
@@ -210,7 +214,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
   <span class="seal"><svg viewBox="0 0 60 60"><path d="M30 2c9-2 14 5 20 9s9 12 7 20 0 14-8 20-14 6-22 6S11 53 6 45 0 31 4 22 21 4 30 2Z" fill="#c9f24b"/><path d="M17 44C14 26 24 16 44 16c0 19-10 29-24 26M17 46 34 27" fill="#0c2a1f" stroke="#c9f24b" stroke-width="2"/></svg></span>
  </div>
  <div id="act"><button id="open" type="button">Открыть конверт</button>
- <p id="after" role="status"><b>Гончарная студия House of Arts</b>Сертификат действует до 30 декабря 2029 года. Выбирайте день, который вам нравится.</p></div>
+ <p id="after" role="status"><b>Гончарная студия House of Arts</b>Сертификат действует до 30 декабря 2029 года. Выбирайте день, который вам нравится.<button id="more" type="button" aria-label="Листать дальше"><svg class="chev" viewBox="0 0 24 30" aria-hidden="true"><path d="M4 4l8 7 8-7"/><path d="M4 12l8 7 8-7"/><path d="M4 20l8 7 8-7"/></svg></button></p></div>
 </section>
 
 <section class="pics" id="pics" hidden><h2 class="big">Та самая «Мята»</h2><div id="roll" tabindex="0" aria-label="Наши фотографии"></div></section>
@@ -322,9 +326,14 @@ function draw(){
  $('smile').setAttribute('transform',`translate(195 ${ey+27})`);$('smile').setAttribute('opacity',seg(t,T.vase-.2,T.vase+.1));
  // поздравление
  const h=seg(t,T.hello,T.hello+.7);op($('hello'),h);$('hello').style.transform=`translateY(${(1-out(h))*26}px)`;
- $('skip').hidden=t>T.hello;$('next').classList.toggle('on',t>T.end-.6);
+ $('next').classList.toggle('on',t>T.end-.6);
 }
-function finish(){if(ended)return;ended=true;document.body.classList.remove('locked');document.querySelector('meta[name=theme-color]').content='#f3bb93'}
+// страница приподнимается и показывает край следующего экрана, пока её не начнут листать
+let nudge=null,nudgeT=0;
+const stopNudge=()=>{clearInterval(nudgeT);nudgeT=0;nudge?.cancel();nudge=null};
+const doNudge=()=>{if(scrollY>8)return stopNudge();nudge=document.querySelector('main').animate([{transform:'none'},{transform:'translateY(-92px)',offset:.38,easing:'ease-in'},{transform:'none',offset:.68,easing:'ease-out'},{transform:'translateY(-22px)',offset:.83,easing:'ease-in'},{transform:'none'}],{duration:1500,easing:'cubic-bezier(.3,0,.2,1)'})};
+for(const e of ['touchstart','wheel'])addEventListener(e,stopNudge,{passive:true});
+function finish(){if(ended)return;ended=true;if(!calm){nudgeT=setInterval(doNudge,4200);setTimeout(()=>ended&&nudgeT&&doNudge(),900)}document.body.classList.remove('locked');document.querySelector('meta[name=theme-color]').content='#f3bb93'}
 
 /* ---------- дождь ---------- */
 const cv=$('rain'),cx=cv.getContext('2d');let W,H2,D,drops=[];
@@ -343,13 +352,13 @@ function frame(now){if(!running)return;const dt=Math.min(.06,(now-last)/1000||0)
  // после финала рисуем, только пока сцена на экране
  if(scrollY<innerHeight){draw();rain(dt)}
  if(t>=T.end)finish();requestAnimationFrame(frame)}
-function play(){t=0;slow=1;ended=false;document.body.classList.add('locked');scrollTo(0,0);last=performance.now();
+function play(){stopNudge();t=0;slow=1;ended=false;document.body.classList.add('locked');scrollTo(0,0);last=performance.now();
  $('gift').classList.remove('opened');$('env').classList.remove('open');$('lead').textContent='Внутри свидание в гончарной студии.';
  document.querySelector('meta[name=theme-color]').content='#0c2a1f';if(!running){running=true;requestAnimationFrame(frame)}}
 const go=(id,b)=>$(id).scrollIntoView({behavior:calm?'auto':'smooth',block:b||'start'});
 
-$('skip').onclick=()=>{t=T.hello+.1};
-$('next').onclick=()=>{finish();go('wish')};
+$('next').onclick=()=>{finish();stopNudge();go('wish')};
+$('more').onclick=()=>document.querySelector('.fin').scrollIntoView({behavior:calm?'auto':'smooth'});
 $('again').onclick=play;
 const reveal=()=>{if($('env').classList.contains('open'))return;$('env').classList.add('open');$('gift').classList.add('opened')};
 $('open').onclick=reveal;$('env').onclick=reveal;
