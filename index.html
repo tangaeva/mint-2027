@@ -114,7 +114,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 .fin h2 span:nth-child(3){font-size:clamp(55px,16.6vw,116px);line-height:.95}
 #again{margin-top:44px;min-height:56px;padding:0 30px;border-radius:28px;background:var(--pine);color:var(--lime)}
 .fin small{display:block;margin-top:56px;font-size:13px;line-height:1.45;max-width:32em}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important;transition-delay:0s!important}#rain{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important;transition-delay:0s!important}}
 </style>
 </head>
 <body class="locked">
@@ -172,27 +172,27 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
  </g>
 
  <!-- грязь, она же глина -->
- <g id="puddles" fill="#8fb07a" opacity=".55"><ellipse cx="86" cy="790" rx="70" ry="9"/><ellipse cx="300" cy="818" rx="92" ry="10"/><ellipse cx="-260" cy="800" rx="150" ry="12"/><ellipse cx="640" cy="800" rx="150" ry="12"/></g>
  <ellipse id="foot" cx="195" cy="708" visibility="hidden"/>
  <path id="mass"/>
+ <g id="puddles" fill="#7d9c86" opacity=".6"><ellipse cx="86" cy="790" rx="70" ry="9"/><ellipse cx="300" cy="818" rx="92" ry="10"/><ellipse cx="-260" cy="800" rx="150" ry="12"/><ellipse cx="640" cy="800" rx="150" ry="12"/></g>
  <g clip-path="url(#vclip)" id="vdet" visibility="hidden"><rect x="0" y="380" width="390" height="340" fill="url(#shade)"/><g id="turns" fill="none" stroke="#5f1c0a" stroke-opacity=".3" stroke-width="2.4"></g></g>
  <ellipse id="mouth" cx="195" fill="#5a1b0b" visibility="hidden"/>
  <g id="eyes" visibility="hidden"><g id="eyeL"><ellipse rx="15" ry="17" fill="#fffaf0"/><circle id="pL" r="7.5" fill="#24100a"/></g><g id="eyeR"><ellipse rx="15" ry="17" fill="#fffaf0"/><circle id="pR" r="7.5" fill="#24100a"/></g></g>
  <path id="smile" d="M-12 0Q0 11 12 0" fill="none" stroke="#4d1206" stroke-width="4" stroke-linecap="round" opacity="0"/>
 </svg>
-<canvas id="rain" aria-hidden="true"></canvas>
 
-<div class="hud" id="check" role="status">
- <p id="checkText">Проверяем вашу готовность к&nbsp;приключениям…</p>
- <p class="big line" id="l1">Дождевики — <b>не&nbsp;понадобятся.</b></p>
- <p class="big line" id="l2">Палатка — <b>не&nbsp;понадобится.</b></p>
- <p class="big line clay" id="l3">Глина — <b>понадобится.</b></p>
-</div>
 <div id="pass" aria-hidden="true">
  <p class="big">Дикая Мята 2027</p>
  <p style="margin-top:.9em">18–20 июня<br>Бунырево, Тульская область</p>
  <div class="stub"><p>Festival Full Pass</p><p>Полина и Степан</p></div>
  <div id="beam"></div>
+</div>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="hud" id="check" role="status">
+ <p id="checkText">Проверяем вашу готовность к&nbsp;приключениям…</p>
+ <p class="big line" id="l1">Дождевики — <b>не&nbsp;понадобятся.</b></p>
+ <p class="big line" id="l2">Палатка — <b>не&nbsp;понадобится.</b></p>
+ <p class="big line clay" id="l3">Глина — <b>понадобится.</b></p>
 </div>
 <div class="hud" id="hello">
  <p class="names">Полина и Степан,</p>
@@ -304,7 +304,7 @@ function draw(){
  f('coat1',T.l1+.3,190,-720,200,152,610);f('coat2',T.l1+.5,260,-780,-260,208,610);f('flyTent',T.l2+.3,120,-860,150,330,640);
  // пауза
  const paused=t>T.pause&&t<T.rise;$('stage').classList.toggle('frozen',paused);
- rainK=calm?0:t<T.pause?1:t<T.rise?0:t<T.swap?.35:0;
+ rainK=t<T.pause?1:t<T.rise?0:t<T.swap?.35:0;
  // грязь
  const rise=io(seg(t,T.rise,T.swap)), warm=seg(t,T.rise+.3,T.swap+.2), inStudio=t>=T.swap;
  $('mass').setAttribute('fill',col(MUD,CLAY,warm));
@@ -340,16 +340,18 @@ for(const e of ['touchstart','wheel'])addEventListener(e,stopNudge,{passive:true
 function finish(){if(ended)return;ended=true;if(!calm){nudgeT=setInterval(doNudge,4200);setTimeout(()=>ended&&nudgeT&&doNudge(),900)}document.body.classList.remove('locked');document.querySelector('meta[name=theme-color]').content='#f3bb93'}
 
 /* ---------- дождь ---------- */
-const cv=$('rain'),cx=cv.getContext('2d');let W,H2,D,drops=[];
+const cv=$('rain'),cx=cv.getContext('2d');let W,H2,D,drops=[],rip=[];
 function size(){D=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H2=cv.clientHeight;cv.width=W*D;cv.height=H2*D;
- drops=Array.from({length:Math.min(260,W*H2/2600|0)},()=>({x:Math.random()*(W+160),y:Math.random()*H2,z:.45+Math.random()*.8}))}
+ drops=Array.from({length:Math.min(420,W*H2/1500|0)},()=>({x:Math.random()*(W+160),y:Math.random()*H2,z:.45+Math.random()**1.6*1.05}))}
 let slow=1;
-function rain(dt){cx.setTransform(D,0,0,D,0,0);cx.clearRect(0,0,W,H2);if(t>=T.swap||calm)return;
- slow+=(rainK-slow)*Math.min(1,dt*14);const fade=1-seg(t,T.rise+.2,T.rise+.9);cx.lineCap='round';cx.strokeStyle='#dcf7e4';const ground=H2*.875;
+function rain(dt){cx.setTransform(D,0,0,D,0,0);cx.clearRect(0,0,W,H2);if(t>=T.swap)return;if(calm)dt*=.45;
+ slow+=(rainK-slow)*Math.min(1,dt*14);const fade=1-seg(t,T.rise+.2,T.rise+.9);cx.lineCap='round';cx.strokeStyle='#e9fff0';const ground=H2*.875;
  for(const d of drops){d.y+=dt*1050*d.z*slow;d.x-=dt*230*d.z*slow;
   const g=ground+(d.z-.45)*H2*.12;
-  if(d.y>g){if(slow>.3){cx.globalAlpha=.5*fade;cx.lineWidth=1.2;cx.beginPath();cx.ellipse(d.x,g,5*d.z,1.8*d.z,0,0,7);cx.stroke()}d.y=-30;d.x=Math.random()*(W+160)}
-  const l=mix(5,24,slow)*d.z;cx.globalAlpha=(.2+.36*d.z*mix(1.5,1,slow))*fade;cx.lineWidth=mix(3,1.5,slow)*d.z;cx.beginPath();cx.moveTo(d.x,d.y);cx.lineTo(d.x+l*.22,d.y-l);cx.stroke()}
+  if(d.y>g){if(slow>.3&&Math.random()<.33){rip.push({x:d.x,y:g,z:d.z,a:0})}d.y=-30;d.x=Math.random()*(W+160)}
+  const l=mix(6,34,slow)*d.z;cx.globalAlpha=Math.min(.95,.3+.42*d.z)*fade;cx.lineWidth=mix(3.2,2,slow)*d.z;cx.beginPath();cx.moveTo(d.x,d.y);cx.lineTo(d.x+l*.22,d.y-l);cx.stroke()}
+ // круги от капель
+ rip=rip.filter(q=>(q.a+=dt*2.6*Math.max(.02,slow))<1);for(const q of rip){cx.globalAlpha=(1-q.a)*.75*fade;cx.lineWidth=1.6;cx.beginPath();cx.ellipse(q.x,q.y,(3+13*q.a)*q.z,(1+4.2*q.a)*q.z,0,0,7);cx.stroke()}
  cx.globalAlpha=1}
 
 function frame(now){if(!running)return;const dt=Math.min(.06,(now-last)/1000||0);last=now;t+=dt;spin+=dt;
